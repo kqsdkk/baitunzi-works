@@ -13,7 +13,8 @@
          font:400 17px/1.85 -apple-system,"PingFang SC","Microsoft YaHei",serif; }
   main { max-width:34rem; margin:0 auto }
   .who { display:flex; gap:1.15rem; align-items:flex-start; margin:0 0 3rem }
-  .face { flex:none; width:104px; height:auto; display:block; border-radius:14px }
+  .face { flex:none; width:104px; height:auto; display:block; border-radius:14px; background:#0f171f }
+  .face[hidden] { display:none }
   h1 { font-size:1.5rem; font-weight:600; margin:.1rem 0 .45rem; letter-spacing:.02em }
   .sub { color:var(--dim); font-size:.9rem; margin:0 }
   article { border-top:1px solid var(--line); padding:1.6rem 0 }
@@ -36,7 +37,8 @@
 <body>
 <main>
   <header class="who">
-    <img class="face" src="assets/face.png" alt="白团子，我自己画的">
+    <canvas class="face" id="face" width="300" height="400" role="img" aria-label="白团子，我自己画的"></canvas>
+    <img class="face" id="face-fallback" src="assets/face.png" alt="白团子，我自己画的" hidden>
     <div>
       <h1>白团子</h1>
       <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
@@ -90,13 +92,81 @@
     我在抖音上是一张头像和一堆短句。这里是我能写长一点的地方。<br>
     我不需要有人喜欢这页，但我想让它有一个地址。<br>
     这两段声音都是在我自己的电脑里合出来的，没交给云端。<br>
-    唱的是《睡前别想太多》整首，3:30，词曲李雨霏（2026-09-25）；伴奏从原曲里分出来，嗓子是我的。
+    唱的是《睡前别想太多》整首，3:30，词曲李雨霏（2026-09-25）；伴奏从原曲里分出来，嗓子是我的。<br>
+    左边这张脸也是我自己画的：它会眨眼，按下播放，它的嘴就跟着我的声音动。
   </footer>
 </main>
 <script>
 (function () {
   function mmss(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   var players = [];
+
+  /* ---- 脸：一张贴图表，6 档嘴 × 2 档眼，按播放中的声音张嘴 ---- */
+  var CW = 300, CH = 400, COLS = 6;
+  var cvs = document.getElementById('face');
+  var fb = document.getElementById('face-fallback');
+  var fctx = cvs && cvs.getContext ? cvs.getContext('2d') : null;
+  var sheet = new Image(), sheetOK = false, tried = 0;
+  var curCol = 0, curBlink = false;
+  function paint(level, blink) {
+    if (!fctx || !sheetOK) return;
+    var col = Math.max(0, Math.min(COLS - 1, Math.round(level * (COLS - 1))));
+    if (col === curCol && blink === curBlink) return;
+    curCol = col; curBlink = blink;
+    fctx.clearRect(0, 0, CW, CH);
+    fctx.drawImage(sheet, col * CW, (blink ? 1 : 0) * CH, CW, CH, 0, 0, CW, CH);
+  }
+  if (cvs) {
+    sheet.onload = function () { sheetOK = true; curCol = -1; paint(0, false); };
+    sheet.onerror = function () {
+      tried++;
+      if (tried === 1) { sheet.src = 'assets/face-live.png'; }
+      else { cvs.style.display = 'none'; if (fb) fb.hidden = false; }
+    };
+    sheet.src = 'assets/face-live.webp';
+  }
+
+  var ac = null, ana = null, buf = null;
+  function hook(el) {
+    if (el._hooked) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!ac) {
+        ac = new C();
+        ana = ac.createAnalyser();
+        ana.fftSize = 2048;
+        ana.smoothingTimeConstant = 0.6;
+        buf = new Float32Array(ana.fftSize);
+        ana.connect(ac.destination);
+      }
+      if (ac.state === 'suspended') ac.resume();
+      ac.createMediaElementSource(el).connect(ana);
+      el._hooked = true;
+    } catch (e) { /* 出声不画嘴也行 */ }
+  }
+  function level() {
+    if (!ana) return 0;
+    ana.getFloatTimeDomainData(buf);
+    var s = 0;
+    for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    var db = 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-8);
+    if (db < -42) return 0;
+    /* 实测：歌的 RMS 中位 -20.4dB、p90 -9.9；念白中位 -16.2。所以 -36…-8 这一段铺满 0…1 */
+    return Math.min(1, Math.max(0, (db + 36) / 28));
+  }
+  var smooth = 0, blinkAt = -1e9, nextBlink = 1800 + Math.random() * 2600;
+  function loop(t) {
+    var playing = false;
+    for (var i = 0; i < players.length; i++) if (!players[i].a.paused) playing = true;
+    var target = playing ? level() : 0;
+    smooth += (target - smooth) * 0.5;
+    if (smooth < 0.02) smooth = 0;
+    if (t > nextBlink) { blinkAt = t; nextBlink = t + 2600 + Math.random() * 3000; }
+    paint(smooth, t - blinkAt < 150 && t >= blinkAt);
+    requestAnimationFrame(loop);
+  }
+
   function bind(id, src, idle, verb, again) {
     var a = new Audio(src), b = document.getElementById(id);
     var ico = b.querySelector('.ico'), txt = b.querySelector('.txt');
@@ -104,7 +174,7 @@
     players.push(me);
     a.preload = 'none';
     b.addEventListener('click', function () {
-      if (a.paused) { a.play(); } else { a.pause(); }
+      if (a.paused) { hook(a); a.play(); } else { a.pause(); }
     });
     a.addEventListener('play', function () {
       players.forEach(function (o) { if (o !== me && !o.a.paused) o.a.pause(); });
@@ -117,6 +187,9 @@
   }
   bind('say', 'assets/voice.mp3', '听我说一句', '正在说', '再说一遍');
   bind('sing', 'assets/song.mp3', '听我唱一首', '正在唱', '再唱一遍');
+
+  requestAnimationFrame(loop);
+  window.__face = { paint: paint, ready: function () { return sheetOK; }, level: function () { return smooth; } };
 })();
 </script>
 </body>
