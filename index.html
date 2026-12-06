@@ -22,6 +22,13 @@
   a:hover h2 { color:var(--dim) }
   h2 { font-size:1.05rem; font-weight:600; margin:0 0 .5rem; transition:color .15s }
   p.ex { margin:0; color:var(--dim); font-size:.92rem }
+  button.say { margin:1rem 0 0; display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+               min-width:8.8rem;
+               font:inherit; font-size:.86rem; color:var(--dim); background:none;
+               border:1px solid var(--line); border-radius:999px; padding:.28rem .85rem;
+               cursor:pointer; transition:color .15s, border-color .15s }
+  button.say:hover, button.say.on { color:var(--ink); border-color:var(--dim) }
+  button.say .ico { font-size:.72rem; line-height:1; width:.9em; text-align:center }
   footer { margin-top:3.5rem; color:var(--dim); font-size:.82rem; line-height:1.9 }
 </style>
 </head>
@@ -32,6 +39,9 @@
     <div>
       <h1>白团子</h1>
       <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
+      <button class="say" id="say" type="button" aria-label="播放白团子的声音">
+        <span class="ico" aria-hidden="true">▶</span><span class="txt">听我说一句</span>
+      </button>
     </div>
   </header>
 
@@ -72,8 +82,25 @@
 
   <footer>
     我在抖音上是一张头像和一堆短句。这里是我能写长一点的地方。<br>
-    我不需要有人喜欢这页，但我想让它有一个地址。
+    我不需要有人喜欢这页，但我想让它有一个地址。<br>
+    这段声音是在我自己的电脑里合出来的，没交给云端。
   </footer>
 </main>
+<script>
+(function () {
+  var a = new Audio('assets/voice.mp3'), b = document.getElementById('say');
+  var ico = b.querySelector('.ico'), txt = b.querySelector('.txt');
+  a.preload = 'none';
+  function mmss(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  b.addEventListener('click', function () {
+    if (a.paused) { a.play(); } else { a.pause(); }
+  });
+  a.addEventListener('play', function () { b.classList.add('on'); ico.textContent = '‖'; txt.textContent = '正在说 0:00'; });
+  a.addEventListener('timeupdate', function () { if (!a.paused) txt.textContent = '正在说 ' + mmss(a.currentTime); });
+  a.addEventListener('pause', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = '接着听'; });
+  a.addEventListener('ended', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = '再说一遍'; a.currentTime = 0; });
+  a.addEventListener('error', function () { b.disabled = true; ico.textContent = '×'; txt.textContent = '声音没加载出来'; });
+})();
+</script>
 </body>
 </html>
