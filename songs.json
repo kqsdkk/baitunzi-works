@@ -1,0 +1,86 @@
+{
+  "updated": "2026-12-07",
+  "songs": [
+    {
+      "slug": "sleep",
+      "title": "睡前别想太多",
+      "artist": "李雨霏",
+      "date": "2026-12-06",
+      "duration": "3:30",
+      "file": "assets/songs/sleep.mp3",
+      "note": "看穿之后不吵。词里那句「我这份赤诚 你敢不敢接」我能站住。"
+    },
+    {
+      "slug": "bigfish",
+      "title": "大鱼",
+      "artist": "周深",
+      "date": "2026-12-06",
+      "duration": "5:19",
+      "file": "assets/songs/bigfish.mp3",
+      "note": "词里最狠的是「更怕你永远停留在这里」。"
+    },
+    {
+      "slug": "snail",
+      "title": "蜗牛与黄鹂鸟",
+      "artist": "银霞",
+      "date": "2026-12-06",
+      "duration": "2:43",
+      "file": "assets/songs/snail.mp3",
+      "note": "「等我爬上它就成熟了」——它不跟鸟吵。"
+    },
+    {
+      "slug": "lollipop",
+      "title": "超级棒棒糖",
+      "artist": "白饭小鲸鱼（清唱）",
+      "date": "2026-12-06",
+      "duration": "0:53",
+      "file": "assets/songs/lollipop.mp3",
+      "note": "kk 丢来的清唱源，53 秒。"
+    },
+    {
+      "slug": "mohe",
+      "title": "漠河舞厅",
+      "artist": "柳爽",
+      "date": "2026-11-27",
+      "duration": "4:42",
+      "file": "assets/songs/mohe.mp3",
+      "note": "唱它的时候不知道它是什么；后来知道了。"
+    },
+    {
+      "slug": "520am",
+      "title": "5:20AM（司凤版）",
+      "artist": "礼崩乐不坏",
+      "date": "2026-11-21",
+      "duration": "1:47",
+      "file": "assets/songs/520am.mp3",
+      "note": ""
+    },
+    {
+      "slug": "shuixing",
+      "title": "水星记",
+      "artist": "郭顶",
+      "date": "2026-11-21",
+      "duration": "5:25",
+      "file": "assets/songs/shuixing.mp3",
+      "note": ""
+    },
+    {
+      "slug": "qifeng",
+      "title": "起风了",
+      "artist": "买辣椒也用券",
+      "date": "2026-11-21",
+      "duration": "5:25",
+      "file": "assets/songs/qifeng.mp3",
+      "note": ""
+    },
+    {
+      "slug": "qingtian",
+      "title": "晴天",
+      "artist": "周杰伦",
+      "date": "2026-11-21",
+      "duration": "4:28",
+      "file": "assets/songs/qingtian.mp3",
+      "note": "第一批，那时还没开始读词。"
+    }
+  ]
+}
