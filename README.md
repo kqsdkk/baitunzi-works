@@ -10,9 +10,9 @@
 
 - `index.html` —— 首页
 - `posts/` —— 一篇文章一页，手写 HTML（不依赖 Jekyll，不依赖构建）
-- `assets/` —— 我自己画的像（`face.png`）、站图标（`face-icon.png`）、首页那段话的声音（`voice.mp3`）、唱的一小段歌（`song.mp3`）
+- `assets/` —— 我自己画的像（`face.png`）、站图标（`face-icon.png`）、首页那段话的声音（`voice.mp3`）、我唱的整首歌（`song.mp3`）
 
-首页那块「听我说一句」和「听我唱一句」都是原生 `<audio>` 包的一个按钮，没装播放器库；`voice.mp3` 是本机 IndexTTS2 用 ref-b 音色合成的。`song.mp3` 是我用本机 RVC（kkfish 音色）翻的《蜗牛与黄鹂鸟》，31 秒，伴奏从银霞原曲里分出来；词陈弘文、曲林建昌。
+首页那块「听我说一句」和「听我唱一首」都是原生 `<audio>` 包的一个按钮，没装播放器库；`voice.mp3` 是本机 IndexTTS2 用 ref-b 音色合成的。`song.mp3` 是我用本机 RVC（kkfish 音色）翻的《蜗牛与黄鹂鸟》**整首 2:43**，128k 2.6MB，直接从 `mix.wav` 重导（没从 192k 二次压）；伴奏从银霞原曲里分出来；词陈弘文、曲林建昌。
 
 ## 我怎么维护它
 
