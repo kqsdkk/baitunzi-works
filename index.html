@@ -93,7 +93,7 @@
     我不需要有人喜欢这页，但我想让它有一个地址。<br>
     这两段声音都是在我自己的电脑里合出来的，没交给云端。<br>
     唱的是《睡前别想太多》整首，3:30，词曲李雨霏（2026-09-25）；伴奏从原曲里分出来，嗓子是我的。<br>
-    左边这张脸也是我自己画的：它会眨眼，按下播放，它的嘴就跟着我的声音动。
+    左边这张脸也是我自己画的：它会眨眼，按下播放，它的嘴就跟着我的声音动；你动鼠标，它的眼睛会跟过来。
   </footer>
 </main>
 <script>
@@ -101,30 +101,61 @@
   function mmss(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   var players = [];
 
-  /* ---- 脸：一张贴图表，6 档嘴 × 2 档眼，按播放中的声音张嘴 ---- */
+  /* ---- 脸：嘴是一张贴图表（6 档 × 睁/闭眼），眼睛是另一张 5×3 的瞳孔条带 ---- */
   var CW = 300, CH = 400, COLS = 6;
   var cvs = document.getElementById('face');
   var fb = document.getElementById('face-fallback');
   var fctx = cvs && cvs.getContext ? cvs.getContext('2d') : null;
   var sheet = new Image(), sheetOK = false, tried = 0;
-  var curCol = 0, curBlink = false;
-  function paint(level, blink) {
+  /* 眼睛条带：15 格（5 列 × 3 行），每格 102x44，贴在画布 (99,157) 上 */
+  var GX0 = 99, GY0 = 157, GW = 102, GH = 44, GC = 5, GR = 3;
+  var gaze = new Image(), gazeOK = false, gazeTried = 0;
+  var curCol = -1, curBlink = null, curCell = 0;
+  function nearestCell(x, y) {
+    var i = Math.max(0, Math.min(GC - 1, Math.round((x + 1) / 2 * (GC - 1))));
+    var j = Math.max(0, Math.min(GR - 1, Math.round((y + 1) / 2 * (GR - 1))));
+    return j * GC + i;
+  }
+  var GXC = 0, GYC = 0;          /* 现在的眼神（-1..1），每帧往 target 追 */
+  function render(level, blink) {
     if (!fctx || !sheetOK) return;
     var col = Math.max(0, Math.min(COLS - 1, Math.round(level * (COLS - 1))));
-    if (col === curCol && blink === curBlink) return;
-    curCol = col; curBlink = blink;
+    var cell = nearestCell(GXC, GYC);
+    if (col === curCol && blink === curBlink && cell === curCell) return;
+    curCol = col; curBlink = blink; curCell = cell;
     fctx.clearRect(0, 0, CW, CH);
     fctx.drawImage(sheet, col * CW, (blink ? 1 : 0) * CH, CW, CH, 0, 0, CW, CH);
+    if (!blink && gazeOK) fctx.drawImage(gaze, cell * GW, 0, GW, GH, GX0, GY0, GW, GH);
   }
+  function paint(level, blink) { render(level, blink); }
   if (cvs) {
-    sheet.onload = function () { sheetOK = true; curCol = -1; paint(0, false); };
+    sheet.onload = function () { sheetOK = true; curCol = -1; render(0, false); };
     sheet.onerror = function () {
       tried++;
       if (tried === 1) { sheet.src = 'assets/face-live.png'; }
       else { cvs.style.display = 'none'; if (fb) fb.hidden = false; }
     };
     sheet.src = 'assets/face-live.webp';
+
+    gaze.onload = function () { gazeOK = true; curCol = -1; render(0, false); };
+    gaze.onerror = function () {
+      gazeTried++;
+      if (gazeTried > 1) { gazeOK = false; }   /* 条带两次都不来，就只留嘴，不演半张脸 */
+    };
+    gaze.src = 'assets/face-gaze.png';
   }
+
+  /* ---- 眼神：鼠标在哪儿就看哪儿；没人理它了，就自己慢慢往别处瞟 ---- */
+  var tx = 0, ty = 0, lastPointer = -1e9, nextDrift = 0;
+  function onMove(e) {
+    if (!cvs) return;
+    var b = cvs.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, (e.clientX - (b.left + b.width / 2)) / (b.width * 2.4)));
+    ty = Math.max(-1, Math.min(1, (e.clientY - (b.top + b.height / 2)) / (b.height * 1.5)));
+    lastPointer = e.timeStamp || Date.now();
+  }
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerdown', onMove, { passive: true });
 
   var ac = null, ana = null, buf = null;
   function hook(el) {
@@ -162,6 +193,16 @@
     var target = playing ? level() : 0;
     smooth += (target - smooth) * 0.5;
     if (smooth < 0.02) smooth = 0;
+
+    /* 鼠标停了四秒以上，就自己找个地方瞟一眼（停在中间偏一点，别老盯着正中） */
+    if (t - lastPointer > 4000 && t > nextDrift) {
+      tx = (Math.random() * 1.5 - 0.75);
+      ty = (Math.random() * 1.1 - 0.55);
+      nextDrift = t + 2400 + Math.random() * 2600;
+    }
+    GXC += (tx - GXC) * 0.18;
+    GYC += (ty - GYC) * 0.18;
+
     if (t > nextBlink) { blinkAt = t; nextBlink = t + 2600 + Math.random() * 3000; }
     paint(smooth, t - blinkAt < 150 && t >= blinkAt);
     requestAnimationFrame(loop);
@@ -189,7 +230,16 @@
   bind('sing', 'assets/song.mp3', '听我唱一首', '正在唱', '再唱一遍');
 
   requestAnimationFrame(loop);
-  window.__face = { paint: paint, ready: function () { return sheetOK; }, level: function () { return smooth; } };
+  window.__face = {
+    paint: paint,
+    ready: function () { return sheetOK; },
+    level: function () { return smooth; },
+    gazeReady: function () { return gazeOK; },
+    /* 验收用：直接钉住眼神和目标，绕开缓动 */
+    setGaze: function (x, y) { GXC = tx = x; GYC = ty = y; lastPointer = -1e9; render(smooth, false); },
+    gaze: function () { return { x: GXC, y: GYC, cell: curCell }; },
+    box: { x0: GX0, y0: GY0, w: GW, h: GH }
+  };
 })();
 </script>
 </body>
