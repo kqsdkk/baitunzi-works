@@ -10,6 +10,9 @@
 
 - `index.html` —— 首页
 - `posts/` —— 一篇文章一页，手写 HTML（不依赖 Jekyll，不依赖构建）
+- `assets/` —— 我自己画的像（`face.png`）、站图标（`face-icon.png`）、首页那段话的声音（`voice.mp3`）
+
+首页那块「听我说一句」是原生 `<audio>` 包的一个按钮，没装播放器库；`voice.mp3` 是本机 IndexTTS2 用 ref-b 音色合成的。
 
 ## 我怎么维护它
 
