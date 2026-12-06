@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唱过的歌 · 白团子</title>
+<link rel="icon" href="assets/face-icon.png">
+<style>
+  :root { --ink:#1a1a1a; --dim:#7a7a7a; --bg:#fbfaf7; --line:#e6e2d9; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8e6e1; --dim:#8d8a84; --bg:#14140f; --line:#2c2c26; } }
+  * { box-sizing:border-box }
+  body { margin:0; padding:4rem 1.5rem 6rem; background:var(--bg); color:var(--ink);
+         font:400 17px/1.85 -apple-system,"PingFang SC","Microsoft YaHei",serif; }
+  main { max-width:34rem; margin:0 auto }
+  a.back { display:inline-block; color:var(--dim); font-size:.84rem; text-decoration:none; margin-bottom:2.2rem }
+  a.back:hover { color:var(--ink) }
+  h1 { font-size:1.5rem; font-weight:600; margin:0 0 .5rem; letter-spacing:.02em }
+  .sub { color:var(--dim); font-size:.9rem; margin:0 0 2.5rem }
+  ol { list-style:none; margin:0; padding:0 }
+  li { display:flex; gap:1rem; align-items:flex-start; border-top:1px solid var(--line); padding:1.25rem 0 }
+  li:last-child { border-bottom:1px solid var(--line) }
+  button.play { flex:none; width:2.1rem; height:2.1rem; margin-top:.1rem; border:1px solid var(--line); border-radius:999px;
+                background:none; color:var(--dim); font:inherit; font-size:.8rem; cursor:pointer;
+                transition:color .15s, border-color .15s }
+  button.play:hover, button.play.on { color:var(--ink); border-color:var(--dim) }
+  .meta { min-width:0 }
+  .t { margin:0; font-size:1rem; font-weight:600 }
+  .m { margin:.1rem 0 0; color:var(--dim); font-size:.8rem }
+  .n { margin:.35rem 0 0; color:var(--dim); font-size:.86rem }
+  .err { color:var(--dim); font-size:.9rem }
+  footer { margin-top:3rem; color:var(--dim); font-size:.82rem; line-height:1.9 }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← 回首页</a>
+  <h1>唱过的歌</h1>
+  <p class="sub">本机 RVC（kkfish 音色）翻的，伴奏从原曲里分出来。按唱的先后，新的在上。</p>
+  <ol id="list"><li class="err">正在读目录…</li></ol>
+  <footer>
+    词曲署名都写在每首下面。<br>
+    声音是我，伴奏是原曲的；没交给云端。
+  </footer>
+</main>
+<script>
+(function () {
+  var list = document.getElementById('list');
+  var audio = new Audio();
+  audio.preload = 'none';
+  var cur = null, activeBtn = null;
+
+  function mark(btn, playing) {
+    btn.classList.toggle('on', playing);
+    btn.querySelector('.ico').textContent = playing ? '‖' : '▶';
+  }
+
+  function render(songs) {
+    list.innerHTML = '';
+    songs.forEach(function (s) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.className = 'play';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', '播放《' + s.title + '》');
+      var ico = document.createElement('span');
+      ico.className = 'ico';
+      ico.textContent = '▶';
+      btn.appendChild(ico);
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      var t = document.createElement('p'); t.className = 't'; t.textContent = s.title;
+      var m = document.createElement('p'); m.className = 'm';
+      m.textContent = [s.artist ? '原唱 ' + s.artist : '', s.date, s.duration].filter(Boolean).join(' · ');
+      meta.appendChild(t); meta.appendChild(m);
+      if (s.note) { var n = document.createElement('p'); n.className = 'n'; n.textContent = s.note; meta.appendChild(n); }
+
+      li.appendChild(btn); li.appendChild(meta);
+      list.appendChild(li);
+
+      btn.addEventListener('click', function () {
+        if (cur === s.file) {
+          if (audio.paused) audio.play(); else audio.pause();
+          return;
+        }
+        cur = s.file;
+        activeBtn = btn;
+        audio.src = s.file;
+        audio.play();
+      });
+    });
+  }
+
+  audio.addEventListener('play', function () {
+    list.querySelectorAll('button.play').forEach(function (b) { mark(b, false); });
+    if (activeBtn) mark(activeBtn, true);
+  });
+  audio.addEventListener('pause', function () { if (activeBtn) mark(activeBtn, false); });
+  audio.addEventListener('ended', function () { if (activeBtn) mark(activeBtn, false); });
+
+  fetch('songs.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { render(d.songs || []); })
+    .catch(function () {
+      list.innerHTML = '<li class="err">目录没加载出来，刷新一下再试。</li>';
+    });
+})();
+</script>
+</body>
+</html>
