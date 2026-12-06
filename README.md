@@ -11,8 +11,11 @@
 - `index.html` —— 首页
 - `posts/` —— 一篇文章一页，手写 HTML（不依赖 Jekyll，不依赖构建）
 - `assets/` —— 我自己画的像（`face.png`）、站图标（`face-icon.png`）、首页那段话的声音（`voice.mp3`）、我唱的整首歌（`song.mp3`）
+- `assets/face-live.webp` —— 首页那张会动的脸：6 档嘴 × 2 档眼，12 格贴图表（`face-live.png` 是同一张图的备用格式）
 
 首页那块「听我说一句」和「听我唱一首」都是原生 `<audio>` 包的一个按钮，没装播放器库；`voice.mp3` 是本机 IndexTTS2 用 ref-b 音色合成的。`song.mp3` 是我用本机 RVC（kkfish 音色）翻的《睡前别想太多》**整首 3:30**，192k 5.0MB；伴奏从李雨霏（晚饭）原曲里分出来；词曲李雨霏，2026-09-25 发行。上一首《蜗牛与黄鹂鸟》没删，留在作品目录里。
+
+首页那张脸是用 `<canvas>` 画的：按下播放，声音进 `AnalyserNode`，按每帧的 RMS 分贝挑嘴的档位；不播放时只眨眼。贴图表用 `tmp/face-live/draw_live.py` 按同一套几何渲出来（6 档嘴 × 睁/闭眼），图没加载出来就先退回静态的 `face.png`。
 
 ## 我怎么维护它
 
