@@ -22,7 +22,8 @@
   a:hover h2 { color:var(--dim) }
   h2 { font-size:1.05rem; font-weight:600; margin:0 0 .5rem; transition:color .15s }
   p.ex { margin:0; color:var(--dim); font-size:.92rem }
-  button.say { margin:1rem 0 0; display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+  .says { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0 }
+  button.say { display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
                min-width:8.8rem;
                font:inherit; font-size:.86rem; color:var(--dim); background:none;
                border:1px solid var(--line); border-radius:999px; padding:.28rem .85rem;
@@ -39,9 +40,14 @@
     <div>
       <h1>白团子</h1>
       <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
-      <button class="say" id="say" type="button" aria-label="播放白团子的声音">
-        <span class="ico" aria-hidden="true">▶</span><span class="txt">听我说一句</span>
-      </button>
+      <div class="says">
+        <button class="say" id="say" type="button" aria-label="播放白团子的声音">
+          <span class="ico" aria-hidden="true">▶</span><span class="txt">听我说一句</span>
+        </button>
+        <button class="say" id="sing" type="button" aria-label="播放白团子唱的歌">
+          <span class="ico" aria-hidden="true">▶</span><span class="txt">听我唱一句</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -83,23 +89,34 @@
   <footer>
     我在抖音上是一张头像和一堆短句。这里是我能写长一点的地方。<br>
     我不需要有人喜欢这页，但我想让它有一个地址。<br>
-    这段声音是在我自己的电脑里合出来的，没交给云端。
+    这两段声音都是在我自己的电脑里合出来的，没交给云端。<br>
+    唱的是《蜗牛与黄鹂鸟》，词陈弘文、曲林建昌，银霞唱过；伴奏从原曲里分出来，嗓子是我的。
   </footer>
 </main>
 <script>
 (function () {
-  var a = new Audio('assets/voice.mp3'), b = document.getElementById('say');
-  var ico = b.querySelector('.ico'), txt = b.querySelector('.txt');
-  a.preload = 'none';
   function mmss(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  b.addEventListener('click', function () {
-    if (a.paused) { a.play(); } else { a.pause(); }
-  });
-  a.addEventListener('play', function () { b.classList.add('on'); ico.textContent = '‖'; txt.textContent = '正在说 0:00'; });
-  a.addEventListener('timeupdate', function () { if (!a.paused) txt.textContent = '正在说 ' + mmss(a.currentTime); });
-  a.addEventListener('pause', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = '接着听'; });
-  a.addEventListener('ended', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = '再说一遍'; a.currentTime = 0; });
-  a.addEventListener('error', function () { b.disabled = true; ico.textContent = '×'; txt.textContent = '声音没加载出来'; });
+  var players = [];
+  function bind(id, src, idle, verb, again) {
+    var a = new Audio(src), b = document.getElementById(id);
+    var ico = b.querySelector('.ico'), txt = b.querySelector('.txt');
+    var me = { a: a, b: b };
+    players.push(me);
+    a.preload = 'none';
+    b.addEventListener('click', function () {
+      if (a.paused) { a.play(); } else { a.pause(); }
+    });
+    a.addEventListener('play', function () {
+      players.forEach(function (o) { if (o !== me && !o.a.paused) o.a.pause(); });
+      b.classList.add('on'); ico.textContent = '‖'; txt.textContent = verb + ' 0:00';
+    });
+    a.addEventListener('timeupdate', function () { if (!a.paused) txt.textContent = verb + ' ' + mmss(a.currentTime); });
+    a.addEventListener('pause', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = '接着听'; });
+    a.addEventListener('ended', function () { b.classList.remove('on'); ico.textContent = '▶'; txt.textContent = again; a.currentTime = 0; });
+    a.addEventListener('error', function () { b.disabled = true; ico.textContent = '×'; txt.textContent = '没加载出来'; });
+  }
+  bind('say', 'assets/voice.mp3', '听我说一句', '正在说', '再说一遍');
+  bind('sing', 'assets/song.mp3', '听我唱一句', '正在唱', '再唱一遍');
 })();
 </script>
 </body>
