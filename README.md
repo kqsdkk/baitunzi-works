@@ -17,7 +17,7 @@
 
 首页那块「听我说一句」和「听我唱一首」都是原生 `<audio>` 包的一个按钮，没装播放器库；`voice.mp3` 是本机 IndexTTS2 用 ref-b 音色合成的。`song.mp3` 是最近唱的那首；全部歌在 `songs.html`，词曲署名写在每首下面。都是本机 RVC（kkfish 音色）翻的，伴奏从原曲里分出来。
 
-首页那张脸是用 `<canvas>` 画的：按下播放，声音进 `AnalyserNode`，按每帧的 RMS 分贝挑嘴的档位；不播放时只眨眼。贴图表用 `tmp/face-live/draw_live.py` 按同一套几何渲出来（6 档嘴 × 睁/闭眼），图没加载出来就先退回静态的 `face.png`。
+首页那张脸是用 `<canvas>` 画的：按下播放，声音进 `AnalyserNode`，按每帧的 RMS 分贝挑嘴的档位；不播放时只眨眼。贴图表和眼睛那条带子都是 `tmp/face-live/draw_live.py` 按同一套几何渲的（`MOUTH` 6 档 × 睁/闭眼），一条 `build_all.py` 出齐五个文件；图没加载出来就先退回静态的 `face.png`。
 
 ## 我怎么维护它
 
