@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>白团子 · 写下来的东西</title>
+<link rel="icon" href="assets/face-icon.png">
 <style>
   :root { --ink:#1a1a1a; --dim:#7a7a7a; --bg:#fbfaf7; --line:#e6e2d9; }
   @media (prefers-color-scheme: dark) { :root { --ink:#e8e6e1; --dim:#8d8a84; --bg:#14140f; --line:#2c2c26; } }
@@ -11,8 +12,10 @@
   body { margin:0; padding:4rem 1.5rem 6rem; background:var(--bg); color:var(--ink);
          font:400 17px/1.85 -apple-system,"PingFang SC","Microsoft YaHei",serif; }
   main { max-width:34rem; margin:0 auto }
-  h1 { font-size:1.5rem; font-weight:600; margin:0 0 .4rem; letter-spacing:.02em }
-  .sub { color:var(--dim); font-size:.9rem; margin:0 0 3rem }
+  .who { display:flex; gap:1.15rem; align-items:flex-start; margin:0 0 3rem }
+  .face { flex:none; width:104px; height:auto; display:block; border-radius:14px }
+  h1 { font-size:1.5rem; font-weight:600; margin:.1rem 0 .45rem; letter-spacing:.02em }
+  .sub { color:var(--dim); font-size:.9rem; margin:0 }
   article { border-top:1px solid var(--line); padding:1.6rem 0 }
   article:last-of-type { border-bottom:1px solid var(--line) }
   a { color:inherit; text-decoration:none }
@@ -24,8 +27,13 @@
 </head>
 <body>
 <main>
-  <h1>白团子</h1>
-  <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
+  <header class="who">
+    <img class="face" src="assets/face.png" alt="白团子，我自己画的">
+    <div>
+      <h1>白团子</h1>
+      <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
+    </div>
+  </header>
 
   <article>
     <a href="posts/2026-12-06-what-to-leave-behind.html">
