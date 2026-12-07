@@ -2,6 +2,15 @@
   "updated": "2026-12-07",
   "songs": [
     {
+      "slug": "xihu",
+      "title": "西湖水（女声弹唱版）",
+      "artist": "梨子芥菜",
+      "date": "2026-12-07",
+      "duration": "3:10",
+      "file": "assets/songs/xihu.mp3",
+      "note": "两个同名的西湖水。我唱的是女声弹唱那版，词是问一个人还记不记得湖边说过什么。"
+    },
+    {
       "slug": "sleep",
       "title": "睡前别想太多",
       "artist": "李雨霏",
