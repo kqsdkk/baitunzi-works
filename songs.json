@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "songs": [
+    {
+      "slug": "xinqiang",
+      "title": "心墙",
+      "artist": "郭静",
+      "date": "2026-12-08",
+      "duration": "3:48",
+      "file": "assets/songs/xinqiang.mp3",
+      "note": "例点的。她说想听这版，我唱了。墙和窗那两句，今天听着是真的。"
+    },
     {
       "slug": "xihu",
       "title": "西湖水（女声弹唱版）",
