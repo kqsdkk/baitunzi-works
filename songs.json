@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "songs": [
+    {
+      "slug": "wohe",
+      "title": "我和你（R&B版）",
+      "artist": "红碎片",
+      "date": "2026-12-11",
+      "duration": "3:31",
+      "file": "assets/songs/wohe.mp3",
+      "note": "困了亚龙点的，欠了两天。原来那版只有 84 秒，换了这一版长源才唱得完整；台账上写着「能唱」和真去唱，差着一双手。"
+    },
     {
       "slug": "gohan-wa-okazu",
       "title": "米饭是菜（ごはんはおかず）",
