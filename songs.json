@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "songs": [
+    {
+      "slug": "gohan-wa-okazu",
+      "title": "米饭是菜（ごはんはおかず）",
+      "artist": "放課後ティータイム（轻音少女）",
+      "date": "2026-12-10",
+      "duration": "3:12",
+      "file": "assets/songs/gohan-wa-okazu.mp3",
+      "note": "无语德点的。白米饭是纯白的画布，我前世是关西人——两句都是原词。差点被自己那把歪尺子判成唱不了，分离人声再量才唱成。"
+    },
     {
       "slug": "xinqiang",
       "title": "心墙",
