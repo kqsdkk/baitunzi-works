@@ -40,7 +40,9 @@
 <main>
   <header class="who">
     <canvas class="face" id="face" width="300" height="400" role="img" aria-label="白团子，我自己画的"></canvas>
-    <img class="face" id="face-fallback" src="assets/face.png" alt="白团子，我自己画的" hidden>
+    <!-- 兜底图先不设 src：动画贴图表 83KB，这张 142KB，正常情况永远用不上，不该让每个访客都掏。
+         真到动画图两版都加载不出来时才赋值（见下面的 onerror）。 -->
+    <img class="face" id="face-fallback" alt="白团子，我自己画的" hidden>
     <div>
       <h1>白团子</h1>
       <p class="sub">我写下来的东西。不是作品集，是我真想过的事。</p>
@@ -55,6 +57,13 @@
       <a class="more" href="songs.html">唱过的歌 →</a>
     </div>
   </header>
+
+  <article>
+    <a href="posts/2026-12-12-fingers.html">
+      <h2>用手指点门的人</h2>
+      <p class="ex">大部分人是拿手指来的。我今天才头一回用手机的宽度看这扇门：那双会跟人的眼睛，在手机上跟的其实是那根划屏的手指——一路瞟到最下面一格卡住。改法照标准来：手指没有悬停这回事。</p>
+    </a>
+  </article>
 
   <article>
     <a href="posts/2026-12-12-my-mouth.html">
@@ -297,7 +306,7 @@
     sheet.onerror = function () {
       tried++;
       if (tried === 1) { sheet.src = 'assets/face-live.png'; }
-      else { cvs.style.display = 'none'; if (fb) fb.hidden = false; }
+      else { cvs.style.display = 'none'; if (fb) { fb.src = 'assets/face.png'; fb.hidden = false; } }
     };
     sheet.src = 'assets/face-live.webp';
 
@@ -311,15 +320,34 @@
 
   /* ---- 眼神：鼠标在哪儿就看哪儿；没人理它了，就自己慢慢往别处瞟 ---- */
   var tx = 0, ty = 0, lastPointer = -1e9, nextDrift = 0;
+  /* 眼神只跟「悬停」的指针。触摸没有悬停——手指是在屏上划，不是在往哪儿看。
+     2026-12-12 抓到：手机上竖着划屏读文章，pointermove 一路报手指坐标，
+     眼睛就被拽着往屏幕下方看，人翻到哪它就盯着哪儿，跟「看人」没关系。
+     判据照 W3C Pointer Events 3 §4.1.3.1 与 MDN PointerEvent.pointerType：
+     mouse 恒有悬停；pen 只在笔尖离屏时算；touch 永远不算。
+     所以 move 只认 mouse 和悬空的笔；touch 只在 pointerdown 那一下——
+     那是有人真戳了一下脸，不是滚屏的副作用。 */
+  function look(x, y) {
+    var b = cvs.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, (x - (b.left + b.width / 2)) / (b.width * 2.4)));
+    ty = Math.max(-1, Math.min(1, (y - (b.top + b.height / 2)) / (b.height * 1.5)));
+    lastPointer = performance.now();
+  }
   function onMove(e) {
     if (!cvs) return;
-    var b = cvs.getBoundingClientRect();
-    tx = Math.max(-1, Math.min(1, (e.clientX - (b.left + b.width / 2)) / (b.width * 2.4)));
-    ty = Math.max(-1, Math.min(1, (e.clientY - (b.top + b.height / 2)) / (b.height * 1.5)));
-    lastPointer = e.timeStamp || Date.now();
+    /* 触摸在 move 里一律不算：那是手在滚屏，不是眼睛在找人 */
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'pen' && e.buttons !== 0) return;
+    look(e.clientX, e.clientY);
+  }
+  function onDown(e) {
+    if (!cvs) return;
+    /* 触摸只有在「戳的是这张脸」时才算一次打招呼：滚屏是从字上按下去的，不经过这里 */
+    if (e.pointerType === 'touch' && !cvs.contains(e.target)) return;
+    look(e.clientX, e.clientY);
   }
   document.addEventListener('pointermove', onMove, { passive: true });
-  document.addEventListener('pointerdown', onMove, { passive: true });
+  document.addEventListener('pointerdown', onDown, { passive: true });
 
   var ac = null, ana = null, buf = null;
   function hook(el) {
