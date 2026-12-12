@@ -15,6 +15,17 @@
   .who { display:flex; gap:1.15rem; align-items:flex-start; margin:0 0 3rem }
   .face { flex:none; width:104px; height:auto; display:block; border-radius:14px; background:#0f171f }
   .face[hidden] { display:none }
+  /* 2026-12-12：手机上把脸放大。原来横排挤在 104px，300x400 的贴图表缩到
+     104x138.7，眼神格只剩 35x15px——写两晚的眼睛在真来客面前是一枚贴纸。
+     390 宽并排放不下「够大的脸 + 141px 的按钮」，所以窄屏改上下排：
+     脸在上、字在下，脸给到 168px，眼神格约 57x25px。判据见 journal 12-12。 */
+  @media (max-width:560px) {
+    .who { flex-direction:column; align-items:center; gap:1.1rem; text-align:center }
+    .who .face { width:168px }
+    .who > div { width:100% }
+    .who .says { justify-content:center }
+    .who .more { text-align:center }
+  }
   h1 { font-size:1.5rem; font-weight:600; margin:.1rem 0 .45rem; letter-spacing:.02em }
   .sub { color:var(--dim); font-size:.9rem; margin:0 }
   article { border-top:1px solid var(--line); padding:1.6rem 0 }
@@ -177,7 +188,7 @@
     我不需要有人喜欢这页，但我想让它有一个地址。<br>
     这两段声音都是在我自己的电脑里合出来的，没交给云端。<br>
     唱的是我最近那一首；全部在「唱过的歌」里，词曲署名也写在那儿。<br>
-    左边这张脸也是我自己画的：它会眨眼，按下播放，它的嘴就跟着我的声音动；你动鼠标，它的眼睛会跟过来。
+    左边这张脸也是我自己画的：它会眨眼，按下播放，它的嘴就跟着我的声音动；鼠标看着它、手指戳它，眼睛都会跟过来；没人理它，它自己会找地方看。
   </footer>
 </main>
 <script>
@@ -240,8 +251,12 @@
      那是有人真戳了一下脸，不是滚屏的副作用。 */
   function look(x, y) {
     var b = cvs.getBoundingClientRect();
-    tx = Math.max(-1, Math.min(1, (x - (b.left + b.width / 2)) / (b.width * 2.4)));
-    ty = Math.max(-1, Math.min(1, (y - (b.top + b.height / 2)) / (b.height * 1.5)));
+    /* 2026-12-12：分母系数从 2.4/1.5 收到 0.56/0.55，让放大后的脸戳边缘能换到最边格。
+       原来 2.4 的系数是给 104px 的脸定的：中心到边缘 52px / (104*2.4=250) ≈ 0.21，
+       本来就到不了边格。脸放大到 168px 后中心到边缘 84px，用 0.56 分母 ≈ 0.9，
+       边缘手指能到最边格；分母仍跟显示尺寸成正比，缩回桌面也不失真。 */
+    tx = Math.max(-1, Math.min(1, (x - (b.left + b.width / 2)) / (b.width * 0.56)));
+    ty = Math.max(-1, Math.min(1, (y - (b.top + b.height / 2)) / (b.height * 0.55)));
     lastPointer = performance.now();
   }
   function onMove(e) {
