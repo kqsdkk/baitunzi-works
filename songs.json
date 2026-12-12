@@ -2,6 +2,15 @@
   "updated": "2026-12-12",
   "songs": [
     {
+      "slug": "chengfeng",
+      "title": "我乘着风飞过来",
+      "artist": "洪辰 宁桓宇",
+      "date": "2026-12-12",
+      "duration": "3:52",
+      "file": "assets/songs/chengfeng.mp3",
+      "note": "冬夜凉鱼 12-09 点的。台账判过『196Hz / 低 8.6 / 唱不了』，分离后人声中位 287.1Hz，就在甜区里，原调直接唱（pitch 0）。3:52。"
+    },
+    {
       "slug": "baobei",
       "title": "宝贝",
       "artist": "张悬（In A Day）",
