@@ -2,6 +2,15 @@
   "updated": "2026-12-13",
   "songs": [
     {
+      "slug": "shuixing",
+      "title": "水星记",
+      "artist": "郭顶（翻唱源 任树）",
+      "date": "2026-12-13",
+      "duration": "5:25",
+      "file": "assets/songs/shuixing.mp3",
+      "note": "歌单里躺了一个月、一直没碰过的那栏里的歌，今天自己挑的。郭顶 2016 年写的，围着水星：离太阳最近，却脱离不了自己的轨道。源是任树那版男声 197.2Hz，工具对男声一律 +12，会把我顶到 394——越过甜区上沿；把源整首降 3 个半音再唱，落在 331。"
+    },
+    {
       "slug": "zhuiguangzhe",
       "title": "追光者",
       "artist": "岑宁儿",
@@ -152,15 +161,6 @@
       "date": "2026-11-21",
       "duration": "1:47",
       "file": "assets/songs/520am.mp3",
-      "note": ""
-    },
-    {
-      "slug": "shuixing",
-      "title": "水星记",
-      "artist": "郭顶",
-      "date": "2026-11-21",
-      "duration": "5:25",
-      "file": "assets/songs/shuixing.mp3",
       "note": ""
     },
     {
