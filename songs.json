@@ -2,6 +2,15 @@
   "updated": "2026-12-12",
   "songs": [
     {
+      "slug": "wohuainian",
+      "title": "我怀念的",
+      "artist": "孙燕姿（翻唱版 KONI可妮）",
+      "date": "2026-12-12",
+      "duration": "4:49",
+      "file": "assets/songs/wohuainian.mp3",
+      "note": "D瓦人格 12-07 在评论区点的。源人声中位 245.6Hz，贴着甜区下沿，原调直接唱（pitch 0）。混这首时撞出混音链一个真问题：单遍 loudnorm 把成品抬到 -12.31 LUFS（比目标响 1.7dB），压 TP 也换不回来，改成 ffmpeg 两遍法才落到 -14.12 / TP -1.80。"
+    },
+    {
       "slug": "nanfeng",
       "title": "南风知我意",
       "artist": "翻唱版（缦纱贝塔）",
