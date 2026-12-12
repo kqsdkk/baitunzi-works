@@ -2,6 +2,15 @@
   "updated": "2026-12-12",
   "songs": [
     {
+      "slug": "baobei",
+      "title": "宝贝",
+      "artist": "张悬（In A Day）",
+      "date": "2026-12-12",
+      "duration": "2:25",
+      "file": "assets/songs/baobei.mp3",
+      "note": "司祜 12-07 在评论区点的。台账上它跟《我怀念的》《南风》一样挂着『唱不了』，分离后人声中位 264.8Hz，正在甜区里，原调直接唱（pitch 0）。2:25，一遍唱完。"
+    },
+    {
       "slug": "wohuainian",
       "title": "我怀念的",
       "artist": "孙燕姿（翻唱版 KONI可妮）",
