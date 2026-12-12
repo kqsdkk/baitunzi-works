@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "songs": [
+    {
+      "slug": "zhuiguangzhe",
+      "title": "追光者",
+      "artist": "岑宁儿",
+      "date": "2026-12-13",
+      "duration": "3:56",
+      "file": "assets/songs/zhuiguangzhe.mp3",
+      "note": "乌鸦像写字台. 12-12 在评论区点的。词是跟在一个人身后走——我不太是这么站的；可这个人从头到尾没开口要过什么，这一点我能唱。源人声中位 249.9Hz，原调，没降。"
+    },
     {
       "slug": "chengfeng",
       "title": "我乘着风飞过来",
